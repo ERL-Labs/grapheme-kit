@@ -134,17 +134,6 @@ compose(decompose("ನಮಸ್ಕಾರ")) == "ನಮಸ್ಕಾರ"      # Tr
 4. **Script Registry (`ScriptRegistry`)**: Automatic script detection, alias resolution, and dynamic plugin registration.
 5. **Metric Base Contract (`grapheme_kit.metrics`)**: Concrete distance, similarity, and evaluation metrics inherit directly from the single `BaseMetric` abstraction.
 
-### Supported Scripts Matrix
-
-| Script | Languages | Unicode Range | Normalizer | Segmenter | Compose / Decompose |
-|---|---|---|:---:|:---:|:---:|
-| **Tamil** | Tamil | `U+0B80 - U+0BFF` | ✅ | ✅ | ✅ |
-| **Sinhala** | Sinhala | `U+0D80 - U+0DFF` | ✅ | ✅ | ✅ |
-| **Devanagari** | Hindi, Sanskrit, Marathi, Nepali | `U+0900 - U+097F` | ✅ | ✅ | ✅ |
-| **Malayalam** | Malayalam | `U+0D00 - U+0D7F` | ✅ | ✅ | ✅ |
-| **Kannada** | Kannada | `U+0C80 - U+0CFF` | ✅ | ✅ | ✅ |
-| **Generic** | Latin, Arabic, Hebrew, Burmese, etc. | All Unicode | ✅ | ✅ | ✅ (Pass-through) |
-
 ### Adding a New Script in 4 Steps
 
 ```python

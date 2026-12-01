@@ -12,6 +12,9 @@ from sacrebleu.metrics.helpers import extract_word_ngrams
 
 from grapheme_kit.graphemizer import Graphemizer
 from grapheme_kit.metrics.base import BaseMetric
+from grapheme_kit.utils.normalizer import Normalizer
+
+_normalizer = Normalizer()
 
 
 def extract_all_grapheme_ngrams(
@@ -124,7 +127,21 @@ class GraphemeCHRF(CHRF, BaseMetric):
 
 
 class CharBLEU(BaseMetric):
-    """Grapheme-aware CharBLEU metric (character-level BLEU)."""
+    """Character-level BLEU over grapheme clusters (default) or Unicode code points.
+
+    ``level="grapheme"`` counts user-perceived characters; ``level="codepoint"`` runs the
+    identical algorithm on code points, giving a like-for-like counterpart (as standard
+    chrF is to GraphemeCHRF). Both levels apply the same grapheme-kit normalisation first,
+    so the only difference is the unit.
+    """
+
+    LEVELS = ("grapheme", "codepoint")
+
+    @staticmethod
+    def _units(text: str, level: str) -> List[str]:
+        if level == "grapheme":
+            return list(Graphemizer(text))
+        return list(_normalizer.normalize(text))
 
     def compute(
         self,
@@ -133,7 +150,11 @@ class CharBLEU(BaseMetric):
         max_n: int = 4,
         weights: Optional[Sequence[float]] = None,
         epsilon: float = 0.1,
+        level: str = "grapheme",
     ) -> float:
+
+        if level not in self.LEVELS:
+            raise ValueError(f"level must be one of {self.LEVELS}, got {level!r}")
 
         # --------------------------------------------------
         # Handle empty strings
@@ -147,8 +168,9 @@ class CharBLEU(BaseMetric):
         # Convert text into grapheme clusters
         # --------------------------------------------------
 
-        ref_graphemes = list(Graphemizer(reference))
-        hyp_graphemes = list(Graphemizer(hypothesis))
+        # (named *_graphemes for history; at level="codepoint" these are code points)
+        ref_graphemes = self._units(reference, level)
+        hyp_graphemes = self._units(hypothesis, level)
 
 
         # Exact match

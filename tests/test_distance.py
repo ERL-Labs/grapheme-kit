@@ -251,9 +251,10 @@ class TestCharBLEU:
 		assert score == 1.0
 
 	def test_charbleu_no_match(self):
-		# Completely different graphemes
+		# Completely different graphemes: no n-gram matches, so only the epsilon
+		# smoothing floor remains (epsilon / n-gram count = 0.1 / 1)
 		score = charbleu("අ", "ඉ")
-		assert score == 0.0
+		assert score == pytest.approx(0.1)
 
 	def test_charbleu_partial_match(self):
 		# Strings with some matching graphemes
@@ -284,9 +285,25 @@ class TestCharBLEU:
 		assert score == 1.0
 
 	def test_charbleu_tamil_partial_match(self):
-		# Tamil with no common graphemes returns 0
+		# Tamil with no common graphemes: only the epsilon smoothing floor remains
 		score = charbleu("ஸ்ரீ", "ரீ")
-		assert score == 0.0
+		assert score == pytest.approx(0.1)
+
+	def test_charbleu_codepoint_level_matches_grapheme_on_latin(self):
+		# One code point per grapheme: both levels must give the same score
+		assert charbleu("abc", "abd", level="codepoint") == pytest.approx(charbleu("abc", "abd"))
+
+	def test_charbleu_codepoint_level_exact_match(self):
+		assert charbleu("ஸ்ரீ", "ஸ்ரீ", level="codepoint") == 1.0
+
+	def test_charbleu_codepoint_level_credits_partial_graphemes(self):
+		# ரீ shares the code points ர and ீ with ஸ்ரீ, so the code-point level gives
+		# partial credit while the grapheme level sees a completely different letter
+		assert charbleu("ஸ்ரீ", "ரீ", level="codepoint") > charbleu("ஸ்ரீ", "ரீ")
+
+	def test_charbleu_invalid_level(self):
+		with pytest.raises(ValueError):
+			charbleu("abc", "abc", level="word")
 
 	def test_charbleu_single_character_change(self):
 		# Single character difference
