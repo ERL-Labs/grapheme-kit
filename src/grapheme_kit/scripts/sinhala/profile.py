@@ -14,7 +14,7 @@ class SinhalaProfile(BaseScriptProfile):
             "ඍ", "ඎ", "එ", "ඒ", "ඓ", "ඔ", "ඕ", "ඖ",
             "අං", "අඃ",
         ]
-        # Primary accent symbols mapping to vowels. Note: include both standard U+0DD2 (ි) and variant (ի)
+        # Dependent vowel signs (pilla), index-aligned with `vowels`. U+0DD2 is ි (ketti is-pilla).
         dependent_vowel_signs = [
             "", "ා", "ැ", "ෑ", "ි", "ී", "ු", "ූ", "ෘ",
             "ෲ", "ෙ", "ේ", "ෛ", "ො", "ෝ", "ෞ",
@@ -43,6 +43,3 @@ class SinhalaProfile(BaseScriptProfile):
             inherent_vowel="අ",
             zwj_chars=zwj_chars,
         )
-        # Register both standard Sinhala 'ි' (U+0DD2) and legacy variant 'ի' (U+056B)
-        self._sign_to_vowel["ի"] = "ඉ"
-        self._dependent_sign_set.add("ի")

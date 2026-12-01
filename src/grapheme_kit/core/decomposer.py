@@ -38,6 +38,25 @@ class IndicDecomposer(BaseDecomposer):
         """Check if character is built on a consonant in this script."""
         return self.profile.is_consonant(char)
 
+    def _modifier_signs(self) -> set[str]:
+        """Syllable modifiers (anusvara, visarga, candrabindu) - not vowel signs.
+
+        Derived from the profile: a vowel written as inherent vowel + sign (e.g. 'अं', 'अः')
+        marks that sign as a modifier; profiles may add more via `extra_modifier_signs`.
+        """
+        inherent = self.profile.inherent_vowel
+        mods = {v[len(inherent):] for v in self.profile.vowels if len(v) > len(inherent) and v.startswith(inherent)}
+        mods.update(getattr(self.profile, "extra_modifier_signs", ()))
+        return {m for m in mods if len(m) == 1}
+
+    def _split_modifiers(self, char: str) -> tuple[str, str]:
+        """Split trailing modifier signs off a grapheme: 'कीं' -> ('की', 'ं')."""
+        mods = self._modifier_signs()
+        end = len(char)
+        while end > 1 and char[end - 1] in mods:
+            end -= 1
+        return char[:end], char[end:]
+
     def _decompose_character(self, char: str) -> list[str]:
         """Decompose a single script grapheme cluster into phonetic units."""
         virama = self.profile.virama
@@ -49,6 +68,20 @@ class IndicDecomposer(BaseDecomposer):
         # 2. Non-consonants (e.g. digits, signs, aytham, symbols) decompose to themselves
         if not self._is_consonant(char):
             return [char]
+
+        # 2b. Anusvara / visarga / candrabindu follow the vowel sign (Unicode GCB SpacingMark/Extend);
+        #     decompose the rest and keep them on the vowel: 'कीं' -> 'क्' + 'ईं'
+        body, mods = self._split_modifiers(char)
+        if mods:
+            units = self._decompose_character(body)
+            return units[:-1] + [units[-1] + mods]
+
+        # 2c. ZWJ outside Sinhala-style ZWJ conjuncts: after a virama it requests a half form,
+        #     eyelash ra or a legacy chillu - keep that dead consonant + joiner as one unit.
+        if "‍" in char and not self.profile.zwj_chars:
+            idx = char.find("‍")
+            head, rest = char[:idx + 1], char[idx + 1:]
+            return [head] + (self._decompose_character(rest) if rest else [])
 
         # 3. Already has pure virama ending (and no trailing dependent vowel)
         if char.endswith(virama):

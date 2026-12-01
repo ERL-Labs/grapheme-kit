@@ -11,11 +11,11 @@ class MalayalamProfile(BaseScriptProfile):
     def __init__(self) -> None:
         vowels = [
             "അ", "ആ", "ഇ", "ഈ", "ഉ", "ഊ", "ഋ", "ൠ",
-            "ൡ", "എ", "ഏ", "ഐ", "ഒ", "ഓ", "ഔ", "അം", "അഃ",
+            "ഌ", "ൡ", "എ", "ഏ", "ഐ", "ഒ", "ഓ", "ഔ", "അം", "അഃ",
         ]
         dependent_vowel_signs = [
             "", "ാ", "ി", "ീ", "ു", "ൂ", "ൃ", "ൄ",
-            "ൣ", "െ", "േ", "ൈ", "ൊ", "ോ", "ൌ", "ം", "ഃ",
+            "ൢ", "ൣ", "െ", "േ", "ൈ", "ൊ", "ോ", "ൌ", "ം", "ഃ",
         ]
         consonants = [
             "ക", "ഖ", "ഗ", "ഘ", "ങ",
@@ -38,6 +38,12 @@ class MalayalamProfile(BaseScriptProfile):
             inherent_vowel="അ",
             special_clusters=special_clusters,
         )
+        # Modern Malayalam writes the /au/ sign with the au length mark U+0D57 alone (ൗ);
+        # U+0D4C (ൌ) is the archaic two-part form (Unicode NamesList; Core Spec ch. 12, "Two-Part Vowels").
+        # Decompose both to ഔ; compose back to the modern ൗ.
+        self._sign_to_vowel["ൗ"] = "ഔ"
+        self._dependent_sign_set.add("ൗ")
+        self._vowel_to_sign["ഔ"] = "ൗ"
 
     def is_consonant(self, char: str) -> bool:
         if not char:

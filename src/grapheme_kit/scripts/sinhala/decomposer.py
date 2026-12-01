@@ -17,7 +17,7 @@ class SinhalaDecomposer(IndicDecomposer):
     ]
 
     SINHALA_ACCENT_SYMBOLS = [
-        "", "ා", "ැ", "ෑ", "ի", "ී", "ු", "ූ", "ෘ",
+        "", "ා", "ැ", "ෑ", "ි", "ී", "ු", "ූ", "ෘ",
         "ෲ", "ෙ", "ේ", "ෛ", "ො", "ෝ", "ෞ",
         "ං", "ඃ",
     ]
@@ -36,13 +36,22 @@ class SinhalaDecomposer(IndicDecomposer):
         if char in self.SINHALA_VOWELS:
             return [char, ""]
 
+        # Anusvara / visarga follow the vowel sign: \u0dc3\u0dd2\u0d82 -> \u0dc3\u0dca + \u0d89\u0d82, \u0d9a\u0dcf\u0d82 -> \u0d9a\u0dca + \u0d86\u0d82
+        body, mods = self._split_modifiers(char)
+        if mods:
+            units = [u for u in self._decompose_character(body) if u != ""]
+            return units[:-1] + [units[-1] + mods]
+
         if len(char) == 1:
             return [char + base_char, self.SINHALA_VOWELS[0]]
         elif len(char) == 2 and char[1] in self.SINHALA_ACCENT_SYMBOLS:
             return [char[0] + base_char, self.SINHALA_VOWELS[self.SINHALA_ACCENT_SYMBOLS.index(char[1])]]
         elif "\u200d" in char:
-            newchar = char[char.find("\u200d") + 1:]
-            return [char[0] + base_char] + self._decompose_character(newchar)
+            # Keep the ZWJ with the hal letter (\u0d9a\u0dca\u200d\u0dc2, \u0dad\u0dca\u200d\u0dba, \u0d9a\u0dca\u200d\u0dbb, \u0dbb\u0dca\u200d\u0dba): it decides yansaya / rakaransaya /
+            # repaya / touching letters, and text with and without it must round-trip unchanged.
+            idx = char.find("\u200d")
+            head, rest = char[:idx + 1], char[idx + 1:]
+            return [head] + (self._decompose_character(rest) if rest else [])
         else:
             return [char]
 

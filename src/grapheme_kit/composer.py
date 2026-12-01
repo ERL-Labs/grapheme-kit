@@ -80,20 +80,14 @@ class Composer:
                     i += 1
                     continue
 
-                while (
-                    i + 1 < n
-                    and cls._is_sinhala(gr[i + 1])
-                    and (
-                        current + "\u200d" + gr[i + 1] in cls.ZWJ_CHARS
-                        or gr[i + 1] in cls.ZWJ_CHARS
-                    )
-                ):
-                    new_string.append(current + "\u200d")
-                    i += 1
-                    current = gr[i]
-
-                if i + 1 < n and gr[i + 1] in cls.SINHALA_VOWELS:
-                    new_string.append(cls._compose_sinhala_character(current, gr[i + 1]))
+                # ZWJs are kept by the decomposer, so nothing is re-inserted here (a guessed ZWJ changed
+                # \u0d9a\u0dcf\u0dbb\u0dca\u0dba into \u0d9a\u0dcf\u0dbb\u0dca\u200d\u0dba and dropped it from \u0d9a\u0dca\u200d\u0dc2). Anusvara / visarga ride on the vowel: \u0dc3\u0dca + \u0d89\u0d82 -> \u0dc3\u0dd2\u0d82
+                vowel = gr[i + 1] if i + 1 < n else ""
+                mods = ""
+                while len(vowel) > 1 and vowel[-1] in ("\u0d82", "\u0d83") and vowel not in cls.SINHALA_VOWELS:
+                    vowel, mods = vowel[:-1], vowel[-1] + mods
+                if current.endswith("\u0dca") and vowel in cls.SINHALA_VOWELS:
+                    new_string.append(cls._compose_sinhala_character(current, vowel) + mods)
                     i += 2
                 else:
                     new_string.append(current)
@@ -104,8 +98,14 @@ class Composer:
                 proc = registry.get_processor_for_char(current)
                 if proc is not None and proc.name not in ("generic", "tamil", "sinhala"):
                     # Process cluster with the script's composer
-                    if current.endswith(proc.profile.virama) and i + 1 < n and proc.profile.is_vowel(gr[i + 1]):
-                        new_string.append(proc.composer._compose_character(current, gr[i + 1]))
+                    split = (
+                        proc.composer._vowel_with_modifiers(gr[i + 1])
+                        if current.endswith(proc.profile.virama) and i + 1 < n
+                        else None
+                    )
+                    if split is not None:
+                        vowel, mods = split
+                        new_string.append(proc.composer._compose_character(current, vowel) + mods)
                         i += 2
                     else:
                         new_string.append(current)

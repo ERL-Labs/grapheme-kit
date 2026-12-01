@@ -39,7 +39,7 @@ class Normalizer(BaseNormalizer):
 
         # Detect script and run matching processor normalizer if available
         proc = registry.get_processor_for_text(word)
-        if proc.name.lower() in ("tamil", "sinhala", "devanagari"):
+        if proc.name.lower() != "generic":
             return proc.normalizer.normalize(word)
 
         # Multi-script fallback: apply Tamil and Sinhala fixups if present

@@ -24,6 +24,18 @@ class DevanagariDecomposer(IndicDecomposer):
         if not self.profile.is_consonant(char):
             return [char]
 
+        # Anusvara / visarga / candrabindu are modifiers, not matras: 'कीं' -> 'क्' + 'ईं'
+        body, mods = self._split_modifiers(char)
+        if mods:
+            units = self._decompose_character(body)
+            return units[:-1] + [units[-1] + mods]
+
+        # Halant + ZWJ requests a half form / eyelash ra (र्‍य): keep that dead consonant as one unit
+        if "‍" in char:
+            idx = char.find("‍")
+            head, rest = char[:idx + 1], char[idx + 1:]
+            return [head] + (self._decompose_character(rest) if rest else [])
+
         # Already ending with virama/halant
         if char.endswith(halant):
             return [char]

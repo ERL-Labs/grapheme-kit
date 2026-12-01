@@ -53,6 +53,20 @@ class IndicComposer(BaseComposer):
 
         return base_clean + dependent_sign
 
+    def _vowel_with_modifiers(self, unit: str) -> tuple[str, str] | None:
+        """Return (independent vowel, trailing modifier signs) if `unit` is a vowel unit, else None."""
+        if self.profile.is_vowel(unit):
+            return unit, ""
+        inherent = self.profile.inherent_vowel
+        mods = {v[len(inherent):] for v in self.profile.vowels if len(v) > len(inherent) and v.startswith(inherent)}
+        mods.update(getattr(self.profile, "extra_modifier_signs", ()))
+        end = len(unit)
+        while end > 1 and unit[end - 1] in mods:
+            end -= 1
+        if end < len(unit) and self.profile.is_vowel(unit[:end]):
+            return unit[:end], unit[end:]
+        return None
+
     def compose(self, text: str) -> str:
         """Compose decomposed units in text back into standard graphemes."""
         if text is None or not text:
@@ -69,11 +83,14 @@ class IndicComposer(BaseComposer):
             # Check if this grapheme belongs to this script
             if self.profile.is_in_script(current):
                 # Check for consonant ending in virama followed by independent vowel
-                if current.endswith(self.profile.virama) and i + 1 < n and self.profile.is_vowel(gr[i + 1]):
-                    composed = self._compose_character(current, gr[i + 1])
-                    new_string.append(composed)
-                    i += 2
-                    continue
+                # (optionally carrying anusvara / visarga / candrabindu: 'क्' + 'ईं' -> 'कीं')
+                if current.endswith(self.profile.virama) and i + 1 < n:
+                    split = self._vowel_with_modifiers(gr[i + 1])
+                    if split is not None:
+                        vowel, mods = split
+                        new_string.append(self._compose_character(current, vowel) + mods)
+                        i += 2
+                        continue
 
                 # Sinhala ZWJ sequence handling if profile defines zwj_chars
                 if self.profile.zwj_chars:
@@ -82,23 +99,7 @@ class IndicComposer(BaseComposer):
                         i += 1
                         continue
 
-                    while (
-                        i + 1 < n
-                        and self.profile.is_in_script(gr[i + 1])
-                        and (
-                            current + "\u200d" + gr[i + 1] in self.profile.zwj_chars
-                            or gr[i + 1] in self.profile.zwj_chars
-                        )
-                    ):
-                        new_string.append(current + "\u200d")
-                        i += 1
-                        current = gr[i]
-
-                    if current.endswith(self.profile.virama) and i + 1 < n and self.profile.is_vowel(gr[i + 1]):
-                        composed = self._compose_character(current, gr[i + 1])
-                        new_string.append(composed)
-                        i += 2
-                        continue
+                    # ZWJs are preserved by the decomposer, so none are guessed back in here.
 
                 new_string.append(current)
                 i += 1
