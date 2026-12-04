@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-01
+
+### Added
+
+- **Extensible script-aware architecture.** New `grapheme_kit.core` contracts
+  (`BaseNormalizer`, `BaseSegmenter`, `BaseComposer`, `BaseDecomposer`,
+  `BaseScriptProfile`, `BaseScriptProcessor`), reusable `IndicComposer` /
+  `IndicDecomposer` engines, and a `ScriptRegistry` with automatic script
+  detection, aliases and plugin registration. New scripts can be added without
+  touching core code.
+- **New scripts:** Devanagari (Hindi, Marathi, Nepali, Sanskrit), Kannada and
+  Malayalam, with normalisation, segmentation and compose / decompose,
+  following the Unicode Core Specification. Other scripts fall back to a
+  generic processor.
+- **Metric base contract.** Distance, similarity and evaluation metrics now
+  share a single `BaseMetric` abstraction (`grapheme_kit.metrics`).
+- **Code-point CharBLEU.** `charbleu(..., level="codepoint")` runs the same
+  algorithm over Unicode code points, as a like-for-like baseline for the
+  default grapheme level.
+
+### Changed
+
+- **Sinhala decomposition keeps the ZWJ.** Conjuncts such as `ක්‍ර` keep their
+  ZWJ in the decomposed output and compose back exactly, instead of the ZWJ
+  being dropped and guessed back.
+
+### Fixed
+
+- **Sinhala vowel sign `ි`** was not decomposed: an Armenian letter (U+056B)
+  had been used in its place.
+- **Sinhala compose** added ZWJs that were not in the text and dropped some
+  that were.
+- **Sinhala graphemes with anusvara or visarga after a vowel sign** (e.g. `සිං`)
+  are now decomposed.
+- **Segmentation crash** (`IndexError`) on text ending in a Sinhala ZWJ chain.
+- **CharBLEU** now applies the standard BLEU brevity penalty and smooths
+  n-gram orders with no matches instead of skipping them, so scores differ
+  from 0.1.1.
+
 ## [0.1.1] - 2026-08-08
 
 ### Fixed

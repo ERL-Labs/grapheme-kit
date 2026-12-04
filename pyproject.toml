@@ -1,6 +1,6 @@
 [project]
 name = "grapheme-kit"
-version = "0.1.1"
+version = "0.2.0"
 description = "A grapheme-aware toolkit for segmenting, comparing, and evaluating text across any script or language"
 readme = "README.md"
 requires-python = ">=3.10"
