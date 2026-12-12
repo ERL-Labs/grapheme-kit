@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 export const metadata: Metadata = {
   title: "grapheme-kit",
   description:
-    "Grapheme-aware segmentation, evaluation metrics (chrF, chrF++, CER, CharBLEU), distance measures, and Tamil/Sinhala decomposition and composition.",
+    "Grapheme-aware segmentation, evaluation metrics (chrF, chrF++, CER, CharBLEU), distance measures, and decomposition and composition for Indic scripts (Hindi, Marathi, Nepali, Sanskrit, Kannada, Malayalam, Tamil, Sinhala).",
 };
 
 // Sets the `dark` class before hydration so there's no flash of the wrong theme.

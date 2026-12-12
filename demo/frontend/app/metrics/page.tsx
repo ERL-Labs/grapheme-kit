@@ -8,10 +8,11 @@ import { MetricTable } from "@/components/MetricTable";
 import { MetricFocusSelect } from "@/components/MetricFocusSelect";
 import { ScoreHighlight } from "@/components/ScoreHighlight";
 import { GraphemeChips } from "@/components/GraphemeChips";
+import { SkeletonCards, SkeletonTable } from "@/components/Skeleton";
 import { FileDrop } from "@/components/FileDrop";
 
-const SAMPLE_REF = "Hello வணக்கம் ආයුබෝවන් مَرْحَبًا שָׁלוֹם";
-const SAMPLE_HYP = "Hello வணக்கம் ආයුබෝවන් مرحبا שלום";
+const SAMPLE_REF = "Hello नमस्ते வணக்கம் مَرْحَبًا שָׁלוֹם";
+const SAMPLE_HYP = "Hello नमस्ते வணக்கம் مرحبا שלום";
 
 type Mode = "text" | "files";
 
@@ -26,12 +27,14 @@ export default function MetricsPage() {
   const [result, setResult] = useState<MetricsResponse | null>(null);
   const [focus, setFocus] = useState("all");
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  // Start in the loading state so the pre-rendered page shows the skeleton.
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (mode !== "text") return;
     if (!dRef.trim() && !dHyp.trim()) {
       setResult(null);
+      setLoading(false);
       return;
     }
     let cancelled = false;
@@ -140,16 +143,23 @@ export default function MetricsPage() {
             )}
           </div>
 
-          <div className="space-y-4">
+          <div className={"space-y-4 transition-opacity " + (loading && result ? "opacity-50" : "")}>
             {error && <ErrorBox message={error} />}
-            {!result && !error && (
-              <p className="text-sm text-slate-400">
-                {loading ? "Computing…" : "Enter text to see metrics."}
-              </p>
+            {!result && !error && loading && (
+              <>
+                <SkeletonCards count={3} className="grid-cols-1 sm:grid-cols-3" />
+                <SkeletonTable rows={6} />
+              </>
+            )}
+            {!result && !error && !loading && (
+              <p className="text-sm text-slate-400">Enter text to see metrics.</p>
             )}
             {result && (
               <>
-                <ScoreHighlight rows={result.metrics} />
+                <ScoreHighlight
+                  rows={result.metrics}
+                  graphemes={result.reference_graphemes}
+                />
                 <MetricTable rows={result.metrics} focus={focus} />
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   All values come straight from the grapheme-kit library.
@@ -180,8 +190,14 @@ export default function MetricsPage() {
           </button>
 
           {corpusErr && <ErrorBox message={corpusErr} />}
-          {corpus && (
+          {corpusLoading && !corpus && (
             <div className="space-y-4">
+              <SkeletonCards count={2} className="grid-cols-1 sm:grid-cols-2" />
+              <SkeletonTable rows={6} />
+            </div>
+          )}
+          {corpus && (
+            <div className={"space-y-4 transition-opacity " + (corpusLoading ? "opacity-50" : "")}>
               {!corpus.aligned && (
                 <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
                   Files differ in length ({corpus.reference_lines} vs{" "}

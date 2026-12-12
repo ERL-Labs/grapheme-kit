@@ -277,6 +277,14 @@ def _metric_rows_sentence(reference: str, hypothesis: str) -> list[dict]:
             "value": _round(charbleu(reference, hypothesis)),
             "higher_better": True,
         },
+        {
+            "key": "codepoint_charbleu",
+            "label": "CharBLEU",
+            "family": "CharBLEU",
+            "level": "codepoint",
+            "value": _round(charbleu(reference, hypothesis, level="codepoint")),
+            "higher_better": True,
+        },
     ]
     return rows
 

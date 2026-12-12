@@ -6,27 +6,49 @@ import type { DecomposeResponse, ComposeResponse } from "@/lib/types";
 import { useDebounced } from "@/lib/useDebounced";
 import { GraphemeChips } from "@/components/GraphemeChips";
 import { GraphemeGroups } from "@/components/GraphemeGroups";
+import { SkeletonSection } from "@/components/Skeleton";
 
-const SAMPLE = "வணக்கம் ආයුබෝවන්";
-const SAMPLE_UNITS = "வ்அண்அக்க்அம் ආය්උබ්ඕව්අන්";
+// One single-language example per supported language. `units` is exactly what
+// grapheme_kit.decompose(text) returns, so the composition tab round-trips.
+const LANGUAGES = [
+  { name: "Hindi", text: "नमस्ते दुनिया", units: "न्अम्अस्त्ए द्उन्इय्आ" },
+  { name: "Marathi", text: "महाराष्ट्र राज्य", units: "म्अह्आर्आष्ट्र्अ र्आज्य्अ" },
+  { name: "Nepali", text: "नमस्कार नेपाल", units: "न्अम्अस्क्आर्अ न्एप्आल्अ" },
+  { name: "Sanskrit", text: "संस्कृतम् भाषा", units: "स्अंस्क्ऋत्अम् भ्आष्आ" },
+  { name: "Kannada", text: "ನಮಸ್ಕಾರ ಕನ್ನಡ", units: "ನ್ಅಮ್ಅಸ್ಕ್ಆರ್ಅ ಕ್ಅನ್ನ್ಅಡ್ಅ" },
+  { name: "Malayalam", text: "നമസ്കാരം കേരളം", units: "ന്അമ്അസ്ക്ആര്അം ക്ഏര്അള്അം" },
+  { name: "Tamil", text: "வணக்கம் தமிழ்", units: "வ்அண்அக்க்அம் த்அம்இழ்" },
+  { name: "Sinhala", text: "ආයුබෝවන් ශ්‍රී ලංකා", units: "ආය්උබ්ඕව්අන් ශ්‍ර්ඊ ල්අංක්ආ" },
+];
+const DEFAULT_LANGUAGE = LANGUAGES[0]; // Hindi
 
 type Mode = "decompose" | "compose";
 
 export default function DecomposerPage() {
   const [mode, setMode] = useState<Mode>("decompose");
+  const [language, setLanguage] = useState(DEFAULT_LANGUAGE.name);
+
+  function selectLanguage(name: string) {
+    const lang = LANGUAGES.find((l) => l.name === name) ?? DEFAULT_LANGUAGE;
+    setLanguage(lang.name);
+    setText(lang.text);
+    setUnitsText(lang.units);
+  }
 
   // --- Decomposition ---
-  const [text, setText] = useState(SAMPLE);
+  const [text, setText] = useState(DEFAULT_LANGUAGE.text);
   const debounced = useDebounced(text);
   const [decomposeResult, setDecomposeResult] = useState<DecomposeResponse | null>(
     null
   );
   const [decomposeError, setDecomposeError] = useState<string | null>(null);
-  const [decomposeLoading, setDecomposeLoading] = useState(false);
+  // Start in the loading state so the pre-rendered page shows the skeleton.
+  const [decomposeLoading, setDecomposeLoading] = useState(true);
 
   useEffect(() => {
     if (!debounced.trim()) {
       setDecomposeResult(null);
+      setDecomposeLoading(false);
       return;
     }
     let cancelled = false;
@@ -42,11 +64,11 @@ export default function DecomposerPage() {
   }, [debounced]);
 
   // --- Composition ---
-  const [unitsText, setUnitsText] = useState(SAMPLE_UNITS);
+  const [unitsText, setUnitsText] = useState(DEFAULT_LANGUAGE.units);
   const debouncedUnits = useDebounced(unitsText);
   const [composeResult, setComposeResult] = useState<ComposeResponse | null>(null);
   const [composeError, setComposeError] = useState<string | null>(null);
-  const [composeLoading, setComposeLoading] = useState(false);
+  const [composeLoading, setComposeLoading] = useState(true);
   const [prefilledFromDecompose, setPrefilledFromDecompose] = useState(false);
 
   // Once the user actually decomposes something, hand that off as the compose default.
@@ -61,6 +83,7 @@ export default function DecomposerPage() {
   useEffect(() => {
     if (!debouncedUnits.trim()) {
       setComposeResult(null);
+      setComposeLoading(false);
       return;
     }
     let cancelled = false;
@@ -85,19 +108,33 @@ export default function DecomposerPage() {
             units, or compose units back into a full grapheme.
           </p>
         </div>
-        <div className="inline-flex rounded-md border border-slate-300 p-0.5 text-sm dark:border-slate-700">
-          {(["decompose", "compose"] as Mode[]).map((m) => (
-            <button
-              key={m}
-              onClick={() => setMode(m)}
-              className={
-                "rounded px-3 py-1 capitalize transition " +
-                (mode === m ? "bg-ink text-white dark:text-slate-900" : "text-slate-600 dark:text-slate-400")
-              }
-            >
-              {m === "decompose" ? "Decomposition" : "Composition"}
-            </button>
-          ))}
+        <div className="flex items-center gap-2">
+          <select
+            value={language}
+            onChange={(e) => selectLanguage(e.target.value)}
+            aria-label="Language"
+            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-ink shadow-sm focus:border-ink focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.name} value={l.name}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+          <div className="inline-flex rounded-md border border-slate-300 p-0.5 text-sm dark:border-slate-700">
+            {(["decompose", "compose"] as Mode[]).map((m) => (
+              <button
+                key={m}
+                onClick={() => setMode(m)}
+                className={
+                  "rounded px-3 py-1 capitalize transition " +
+                  (mode === m ? "bg-ink text-white dark:text-slate-900" : "text-slate-600 dark:text-slate-400")
+                }
+              >
+                {m === "decompose" ? "Decomposition" : "Composition"}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -119,7 +156,7 @@ export default function DecomposerPage() {
             </p>
           </div>
 
-          <div className="space-y-5">
+          <div className={"space-y-5 transition-opacity " + (decomposeLoading && decomposeResult ? "opacity-50" : "")}>
             {decomposeError && <ErrorBox message={decomposeError} />}
             {decomposeResult && (
               <>
@@ -163,7 +200,14 @@ export default function DecomposerPage() {
                 </Section>
               </>
             )}
-            {!decomposeResult && !decomposeError && (
+            {!decomposeResult && !decomposeError && decomposeLoading && (
+              <>
+                <SkeletonSection chips={8} />
+                <SkeletonSection chips={10} block />
+                <SkeletonSection chips={0} block />
+              </>
+            )}
+            {!decomposeResult && !decomposeError && !decomposeLoading && (
               <p className="text-sm text-slate-400">
                 Enter text to see the breakdown.
               </p>
@@ -188,7 +232,7 @@ export default function DecomposerPage() {
             </p>
           </div>
 
-          <div className="space-y-5">
+          <div className={"space-y-5 transition-opacity " + (composeLoading && composeResult ? "opacity-50" : "")}>
             {composeError && <ErrorBox message={composeError} />}
             {composeResult && (
               <>
@@ -212,7 +256,13 @@ export default function DecomposerPage() {
                 </Section>
               </>
             )}
-            {!composeResult && !composeError && (
+            {!composeResult && !composeError && composeLoading && (
+              <>
+                <SkeletonSection chips={10} />
+                <SkeletonSection chips={8} block />
+              </>
+            )}
+            {!composeResult && !composeError && !composeLoading && (
               <p className="text-sm text-slate-400">
                 Enter decomposed units to compose them back.
               </p>

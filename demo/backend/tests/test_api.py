@@ -87,6 +87,17 @@ def test_no_bleu_and_has_codepoint_cer():
     assert "cer_codepoint" in keys
 
 
+def test_charbleu_has_codepoint_baseline():
+    # "ஸ்ரீ" vs "ரீ": the code-point level shares 2 of 4 code points, the
+    # grapheme level shares nothing, so the code-point score is higher.
+    r = client.post("/api/metrics", json={"reference": "ஸ்ரீ", "hypothesis": "ரீ"})
+    metrics = r.json()["metrics"]
+    g = _metric(metrics, "grapheme_charbleu")
+    cp = _metric(metrics, "codepoint_charbleu")
+    assert cp["level"] == "codepoint" and cp["family"] == "CharBLEU"
+    assert cp["value"] > g["value"]
+
+
 def test_distance_grapheme_vs_codepoint():
     # The whole point of the library: grapheme distance != code-point distance.
     # "ஸ்ரீ" is 1 grapheme but "ஸ்ரி" is 2, so the grapheme edit distance is 2,

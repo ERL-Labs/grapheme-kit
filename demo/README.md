@@ -19,9 +19,10 @@ Three tools:
   **Levenshtein**, **Damerau-Levenshtein**, **Jaro**, **Jaro-Winkler**, **LCS**,
   and **CharBLEU**, each next to its standard code-point baseline where one
   applies, with a dropdown to focus one metric family.
-- **Canonicalization** (`/canonicalization`) — decompose any Tamil/Sinhala
-  grapheme into its phonetic units, or compose units back into a grapheme
-  (round-trip verified either direction).
+- **Decomposer** (`/decomposer`) — pick a language (Hindi, Marathi, Nepali,
+  Sanskrit, Kannada, Malayalam, Tamil, Sinhala), decompose its graphemes into
+  phonetic units, or compose units back into a grapheme (round-trip verified
+  either direction).
 
 ---
 

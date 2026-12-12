@@ -4,20 +4,24 @@ import { useEffect, useState } from "react";
 import { getGraphemes } from "@/lib/api";
 import type { GraphemesResponse } from "@/lib/types";
 import { useDebounced } from "@/lib/useDebounced";
+import { SkeletonCards, SkeletonSection } from "@/components/Skeleton";
 import { GraphemeChips } from "@/components/GraphemeChips";
 
-const SAMPLE = "Hello வணக்கம் ආයුබෝවන් مَرْحَبًا שָׁלוֹם";
+const SAMPLE = "Hello नमस्ते வணக்கம் مَرْحَبًا שָׁלוֹם";
 
 export default function GraphemizerPage() {
   const [text, setText] = useState(SAMPLE);
   const debounced = useDebounced(text);
   const [result, setResult] = useState<GraphemesResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  // Start in the loading state: the sample text is fetched on first render,
+  // so the pre-rendered page shows the skeleton instead of the empty hint.
+  const [loading, setLoading] = useState(SAMPLE.trim() !== "");
 
   useEffect(() => {
     if (!debounced.trim()) {
       setResult(null);
+      setLoading(false);
       return;
     }
     let cancelled = false;
@@ -61,6 +65,9 @@ export default function GraphemizerPage() {
             {loading ? "Computing…" : "Updates as you type."}
           </p>
 
+          {!result && loading && (
+            <SkeletonCards count={2} className="mt-4 grid-cols-2" />
+          )}
           {result && (
             <div className="mt-4 grid grid-cols-2 gap-3">
               <CountCard
@@ -86,7 +93,7 @@ export default function GraphemizerPage() {
           )}
         </div>
 
-        <div className="space-y-5">
+        <div className={"space-y-5 transition-opacity " + (loading && result ? "opacity-50" : "")}>
           {error && (
             <div className="rounded-md border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-800 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-200">
               {error}
@@ -119,7 +126,13 @@ export default function GraphemizerPage() {
             </>
           )}
 
-          {!result && !error && (
+          {!result && !error && loading && (
+            <>
+              <SkeletonSection chips={8} />
+              <SkeletonSection chips={12} />
+            </>
+          )}
+          {!result && !error && !loading && (
             <p className="text-sm text-slate-400">Enter text to see the breakdown.</p>
           )}
         </div>
