@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import grapheme
 from grapheme_kit.core.composer import IndicComposer
+from grapheme_kit.scripts.sinhala.decomposer import SinhalaDecomposer
 from grapheme_kit.scripts.sinhala.profile import SinhalaProfile
 
 
@@ -30,15 +31,7 @@ class SinhalaComposer(IndicComposer):
     def __init__(self, profile: SinhalaProfile | None = None) -> None:
         super().__init__(profile=profile or SinhalaProfile())
 
-    def _compose_sinhala_character(self, base: str, vowel: str) -> str:
-        """Compose a Sinhala consonant base with a vowel."""
-        if vowel not in self.SINHALA_VOWELS:
-            raise ValueError("Error! Not a valid Sinhala vowel!")
-
-        base_clean = base[:-1] if base.endswith("්") else base
-        if vowel == "අ":
-            return base_clean
-        return base_clean + self.SINHALA_ACCENT_SYMBOLS[self.SINHALA_VOWELS.index(vowel)]
+    
 
     def compose(self, text: str) -> str:
         """Compose decomposed Sinhala sequence into standard graphemes."""
@@ -47,39 +40,25 @@ class SinhalaComposer(IndicComposer):
 
         from grapheme_kit.core.segmenter import UnicodeSegmenter
         gr = UnicodeSegmenter().segment(text)
-        new_string: list[str] = []
+        new_string=''
         i = 0
-        n = len(gr)
-
-        while i < n:
-            current = gr[i]
-
-            if self.profile.is_in_script(current):
-                if current in self.SINHALA_VOWELS:
-                    new_string.append(current)
-                    i += 1
-                    continue
-
-                while (
-                    i + 1 < n
-                    and self.profile.is_in_script(gr[i + 1])
-                    and (
-                        current + "\u200d" + gr[i + 1] in self.ZWJ_CHARS
-                        or gr[i + 1] in self.ZWJ_CHARS
-                    )
-                ):
-                    new_string.append(current + "\u200d")
-                    i += 1
-                    current = gr[i]
-
-                if i + 1 < n and gr[i + 1] in self.SINHALA_VOWELS:
-                    new_string.append(self._compose_sinhala_character(current, gr[i + 1]))
-                    i += 2
-                else:
-                    new_string.append(current)
-                    i += 1
+        while i<len(gr):
+            nxt = gr[i+1] if i+1 < len(gr) else ''
+            # Hal letter before ර් / ය් or inside a ZWJ_CHARS pair: put the ZWJ back
+            nxt_hal = nxt[:1] + '්'   # next letter in hal form, so rare signs (ෟ, ෳ) on it don't hide the pair
+            if gr[i].endswith('්') and nxt and (nxt_hal in self.ZWJ_CHARS or gr[i]+nxt_hal in self.ZWJ_CHARS):
+                new_string+=gr[i]+'\u200d'
+                i+=1
+                continue
+            # Anusvara / visarga ride on the vowel: ඉං -> ඉ + ං
+            vowel, mods = nxt, ''
+            if nxt[-1:] in ('ං', 'ඃ') and nxt not in self.SINHALA_VOWELS:
+                vowel, mods = nxt[:-1], nxt[-1]
+            if gr[i].endswith('්') and vowel in self.SINHALA_VOWELS:
+                new_string += gr[i][:-1]+self.SINHALA_ACCENT_SYMBOLS[self.SINHALA_VOWELS.index(vowel)]+mods
+                i+=2
             else:
-                new_string.append(current)
-                i += 1
+                new_string+=gr[i]
+                i+=1
+        return new_string
 
-        return "".join(new_string)
