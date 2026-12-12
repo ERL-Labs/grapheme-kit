@@ -51,7 +51,7 @@ print(levenshtein("ஸ்ரீ", "ஸ்ரி"))
 print(levenshtein("ක්‍රම", "කම"))
 # Output: 1
 
-print(hamming("රැ", "රැහ"))
+print(hamming("كِتَابٌ", "كِتَابَ"))
 # Output: 1
 
 print(damerau_levenshtein("weird", "wierd"))

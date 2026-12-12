@@ -71,9 +71,9 @@ chrF calculates n-grams only at the character (or grapheme) level. **chrF++** (P
 
 ## CharBLEU
 
-CharBLEU is a character-level adaptation of BLEU: it computes n-gram precision at the grapheme level (up to `max_n`, default 4) and combines the precisions with a geometric mean, applying a brevity penalty when the hypothesis is shorter than the reference. Signature: `charbleu(reference: str, hypothesis: str, max_n: int = 4, weights: list[float] | None = None) -> float` — note the argument order is *(reference, hypothesis)*, the reverse of `CER`'s *(hypothesis, reference)*; check the signature when switching between metrics.
+CharBLEU is a character-level adaptation of BLEU: it computes n-gram precision at the grapheme level (up to `max_n`, default 4) and combines the precisions with a geometric mean, applying the standard BLEU brevity penalty when the hypothesis is shorter than the reference. Signature: `charbleu(reference: str, hypothesis: str, max_n: int = 4, weights: list[float] | None = None, level: str = "grapheme") -> float` — note the argument order is *(reference, hypothesis)*, the reverse of `CER`'s *(hypothesis, reference)*; check the signature when switching between metrics.
 
-Use CharBLEU when you want a BLEU-style precision-weighted score at the grapheme level rather than chrF's precision/recall balance.
+Use CharBLEU when you want a BLEU-style precision-weighted score at the grapheme level rather than chrF's precision/recall balance. `level="codepoint"` gives the same algorithm over code points, so the two units can be compared like for like.
 
 ---
 

@@ -8,6 +8,18 @@
 from grapheme_kit.metric import GraphemeCHRF, CER, charbleu
 ```
 
+## Metric Base Class
+
+All object-oriented metrics share one abstract contract:
+
+```python
+from grapheme_kit.core import BaseMetric
+```
+
+Concrete distance, similarity, and evaluation metrics inherit directly from `BaseMetric` and implement `compute()`. No additional category-only abstract layer is required.
+
+See [Add a Metric](../how-to/add-metric.md) for a minimal extension example.
+
 ## API
 
 ### `GraphemeCHRF`
@@ -74,13 +86,13 @@ print(CER("annyeonghaseyo", "annyeonghaseyo yo"))
 
 ---
 
-### `charbleu(reference: str, hypothesis: str, max_n: int = 4, weights: list[float] | None = None) -> float`
+### `charbleu(reference: str, hypothesis: str, max_n: int = 4, weights: list[float] | None = None, level: str = "grapheme") -> float`
 
 <div class="api-signature">
-def charbleu(reference: str, hypothesis: str, max_n: int = 4, weights=None) -> float
+def charbleu(reference: str, hypothesis: str, max_n: int = 4, weights=None, level="grapheme") -> float
 </div>
 
-Grapheme-aware CharBLEU: a character(grapheme)-level BLEU variant. Computes n-gram precision at each order from 1 to `max_n`, combines them with a (optionally weighted) geometric mean, and applies a brevity penalty if the hypothesis has fewer graphemes than the reference.
+Grapheme-aware CharBLEU: a character(grapheme)-level BLEU variant. Computes n-gram precision at each order from 1 to `max_n`, combines them with a (optionally weighted) geometric mean, and applies the standard BLEU brevity penalty `exp(1 - r/c)` if the hypothesis has fewer graphemes than the reference. An n-gram order with no matches is smoothed to `0.1 / (number of hypothesis n-grams)` instead of being skipped.
 
 **Parameters**:
 
@@ -89,7 +101,8 @@ Grapheme-aware CharBLEU: a character(grapheme)-level BLEU variant. Computes n-gr
 | `reference` | `str` | The ground-truth string. Note this is the *first* positional argument, unlike `CER`. |
 | `hypothesis` | `str` | The predicted string. |
 | `max_n` | `int` | Maximum grapheme n-gram order considered (default 4). |
-| `weights` | `list[float] \| None` | Per-order weights, must sum to 1 if provided; defaults to uniform weighting across valid orders. |
+| `weights` | `list[float] \| None` | Per-order weights (non-negative, one per order); normalised over the usable orders. Defaults to uniform weighting. |
+| `level` | `str` | `"grapheme"` (default) counts grapheme clusters; `"codepoint"` runs the same algorithm over Unicode code points, as a like-for-like baseline. |
 
 **Returns**: A `float` between 0.0 and 1.0 (1.0 is a perfect match).
 
@@ -99,5 +112,11 @@ Grapheme-aware CharBLEU: a character(grapheme)-level BLEU variant. Computes n-gr
 from grapheme_kit.metric import charbleu
 
 print(charbleu("Xin chào các bạn", "Xin chào bạn"))
-# Output: 0.9146912192286945
+# Output: 0.6554048980842736
+
+# Same algorithm over code points: "ஸ்ரீ" is one grapheme but four code points
+print(round(charbleu("ஸ்ரீ", "ரீ"), 4))
+# Output: 0.1
+print(round(charbleu("ஸ்ரீ", "ரீ", level="codepoint"), 4))
+# Output: 0.3679
 ```

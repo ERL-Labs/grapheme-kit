@@ -38,6 +38,20 @@ print(decompose("සිංහල"))
 # Output: ස්ඉංහ්අල්අ
 ```
 
+## Other Languages
+
+The same `decompose()` call works for Hindi, Marathi, Nepali, Sanskrit, Kannada and Malayalam; the script is detected automatically.
+
+```python
+from grapheme_kit import decompose
+
+print(decompose("किताब"))
+# Output: क्इत्आब्अ
+
+print(decompose("നമസ്കാരം"))
+# Output: ന്അമ്അസ്ക്ആര്അം
+```
+
 ## Composing Back
 
 Applying `compose()` to a decomposed string will reconstruct the original grapheme clusters.
@@ -45,11 +59,11 @@ Applying `compose()` to a decomposed string will reconstruct the original graphe
 ```python
 from grapheme_kit import decompose, compose
 
-original = "வணக்கம்"
+original = "किताब"
 decomposed = decompose(original)
 restored = compose(decomposed)
 
-print(restored)           # Output: வணக்கம்
+print(restored)           # Output: किताब
 assert original == restored  # Always true
 ```
 
@@ -60,18 +74,18 @@ Decomposition is particularly useful when you want to programmatically change th
 ```python
 from grapheme_kit import decompose, compose
 
-# Original: "ka" (க + ஆ)
-# Goal: change the vowel to "இ" to get "ki" (கி)
+# Original: "kaa" (क + आ)
+# Goal: change the vowel to "इ" to get "ki" (कि)
 
-decomposed = decompose("கா")
-# decomposed is now "க்ஆ"
+decomposed = decompose("का")
+# decomposed is now "क्आ"
 
 # Replace the vowel part manually
-modified = "க்இ"
+modified = "क्इ"
 
 result = compose(modified)
 print(result)
-# Output: கி
+# Output: कि
 ```
 
 ## Summary

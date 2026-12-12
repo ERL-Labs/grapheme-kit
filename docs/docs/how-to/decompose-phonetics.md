@@ -6,6 +6,18 @@ The decomposition and composition utilities allow you to break down graphemes in
 
 To decompose text, you can use the `decompose` function. It breaks down clusters and replaces the attached vowel markers with their base vowel forms, leaving a standard hal/virama on the consonant.
 
+Supported languages: Hindi, Marathi, Nepali and Sanskrit (Devanagari), Kannada, Malayalam, Tamil and Sinhala. The script is detected automatically; text in other scripts is returned unchanged.
+
+### Hindi Example
+
+```python
+from grapheme_kit import decompose
+
+decomposed = decompose("किताब")
+print(decomposed)
+# Output: क्इत्आब्अ
+```
+
 ### Tamil Example
 
 ```python
@@ -45,7 +57,7 @@ Applying decomposition and then composition will always yield the original strin
 ```python
 from grapheme_kit import decompose, compose
 
-text = "ஸ்ரீ மதி"
+text = "ನಮಸ್ಕಾರ ಕನ್ನಡ"
 assert compose(decompose(text)) == text
 print("Round-trip successful!")
 # Output: Round-trip successful!
@@ -56,14 +68,15 @@ print("Round-trip successful!")
 For convenience, `grapheme-kit` provides `decompose` and `compose` as module-level functions. However, if you prefer object-oriented patterns, you can use the class methods directly:
 
 ```python
-from grapheme_kit.decomposer import Decomposer, Composer
+from grapheme_kit.decomposer import Decomposer
+from grapheme_kit.composer import Composer
 
 # These behave exactly the same as the module-level functions
-d = Decomposer.decompose("வணக்கம்")
+d = Decomposer.decompose("നമസ്കാരം")
 c = Composer.compose(d)
 
 print(c)
-# Output: வணக்கம்
+# Output: നമസ്കാരം
 ```
 
 ## Practical Use-Case: Vowel Substitution

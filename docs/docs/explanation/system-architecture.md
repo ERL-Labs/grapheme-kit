@@ -2,9 +2,9 @@
 
 This page describes the system-level architecture of `grapheme-kit`: the ways a user can interact with the library, and how each of those interactions is built on the same underlying grapheme engine.
 
-## Three Ways to Interact With the System
+## Core Grapheme Operations
 
-There are exactly three things a user can ask the system for:
+Three core grapheme-aware operations share the same underlying grapheme interface:
 
 1. **Graphemes** — segment raw text into grapheme clusters.
 2. **A metric** — a grapheme-aware evaluation score (chrF, chrF++, CER, CharBLEU) between a hypothesis and a reference.
@@ -45,8 +45,22 @@ Zooming into the Graphemizer step specifically: raw text passes through two inte
 ```mermaid
 graph LR
     A(Raw Text) -->|Input| B[Normalizer]
-    B -->|Fixes vowel ordering and ZWJ| C[GraphemeSplitter]
-    C -->|Applies conjunct merge rules| D(Grapheme List)
+    B -->|Unicode + script-specific normalization| C[GraphemeSplitter]
+    C -->|Unicode + script-specific cluster rules| D(Grapheme List)
 ```
 
 This internal detail matters if you're debugging segmentation behavior, but from the system-level view above, it's all folded into the single "Graphemizer" box that every other feature depends on.
+
+
+## Extension Architecture
+
+The extension model is intentionally small:
+
+- `BaseNormalizer`, `BaseSegmenter`, `BaseComposer`, and `BaseDecomposer` define the main processing contracts.
+- `IndicComposer` and `IndicDecomposer` provide shared composition/decomposition behavior for compatible script profiles.
+- `BaseScriptProfile` stores script-specific data, while `BaseScriptProcessor` combines the processing components for registration.
+- `BaseMetric` is the single metric abstraction. Concrete distance, similarity, and evaluation metrics inherit directly from it.
+
+An extra abstraction should only exist when it adds shared behavior. Category-only metric layers are intentionally avoided.
+
+For extension examples, see [Add a Language or Script](../how-to/add-language.md) and [Add a Metric](../how-to/add-metric.md).

@@ -32,9 +32,9 @@ A convenience module-level function that wraps `Composer.compose()`. It recompos
 ```python
 from grapheme_kit import decompose, compose
 
-# Recomposing a decomposed Tamil string
-print(compose("க்ஒண்ட்உ"))
-# Output: கொண்டு
+# Recomposing a decomposed Malayalam string
+print(compose("ന്അമ്അസ്ക്ആര്അം"))
+# Output: നമസ്കാരം
 
 # Round-trip example
 text = "සිංහල"

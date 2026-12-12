@@ -36,9 +36,9 @@ metric = GraphemeCHRF()
 print(metric.corpus_score(["Das Wetter ist heute sehr schoen"], [["Heute ist das Wetter sehr schoen"]]).score)
 # Output: 62.561731210281934
 
-# Tamil -- partial match
-print(metric.corpus_score(["நல்ல"], [["நல்ல மாணவன்"]]).score)
-# Output: 37.10506980161646
+# Hindi -- partial match
+print(metric.corpus_score(["अच्छा"], [["अच्छा छात्र"]]).score)
+# Output: 53.34987593052109
 ```
 
 ## CharBLEU

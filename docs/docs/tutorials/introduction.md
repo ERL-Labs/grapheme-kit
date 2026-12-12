@@ -22,7 +22,7 @@ To process scripts correctly, we must understand the difference between:
 - **Characters**: A general term, often used interchangeably with code points.
 - **Graphemes**: A single *visual* cluster. What a human eye perceives as one letter.
 
-The Tamil word for "hello" is `வணக்கம்`. When Python counts `len("வணக்கம்")`, it returns 8 because it counts code points. But visually and linguistically, this word has only 5 grapheme clusters: `வ`, `ண`, `க்`, `க`, `ம்`.
+The Hindi word for "hello" is `नमस्ते`. When Python counts `len("नमस्ते")`, it returns 6 because it counts code points. But visually and linguistically, this word has only 4 grapheme clusters: `न`, `म`, `स्`, `ते`.
 
 Standard Python tools operate on *code points*. `grapheme-kit` operates on *graphemes*.
 

@@ -5,26 +5,27 @@ Installing `grapheme_kit` also installs a `gkit` command (long form: `grapheme-k
 ## graphemize -- segment text
 
 ```bash
-gkit graphemize "ஸ்ரீ வணக்கம்" --count
+gkit graphemize "नमस्ते दुनिया" --count
 ```
 
 **Output:**
 ```
-graphemes:   7
-code points: 12
+graphemes:   8
+code points: 13
 
-ஸ்ரீ
+न
+म
+स्
+ते
  
-வ
-ண
-க்
-க
-ம்
+दु
+नि
+या
 ```
 
 `--count` also prints the code-point count alongside the grapheme count, for a quick before/after comparison. `--codepoints` additionally lists the raw code points. `--format json` returns `{text, graphemes, count, codepoints, codepoint_count}`.
 
-## decompose / compose -- Tamil & Sinhala phonetic canonicalization
+## decompose / compose -- phonetic canonicalization
 
 ```bash
 gkit decompose "ශ්‍රී" --round-trip
@@ -43,13 +44,13 @@ round-trip: OK
 ## distance -- grapheme-aware edit distance
 
 ```bash
-gkit distance "ஸ்ரீ" "ஸ்ரி" --measure levenshtein --level both
+gkit distance "שָׁלוֹם" "שלום" --measure levenshtein --level both
 ```
 
 **Output:**
 ```
 levenshtein (grapheme): 2
-levenshtein (codepoint): 1
+levenshtein (codepoint): 3
 ```
 
 `--measure` selects `levenshtein` (default) or `hamming` (`hamming` requires equal grapheme/code-point counts between the two inputs and raises a CLI error otherwise). `--level` selects `grapheme` (default), `codepoint`, or `both` -- `both` prints the grapheme-level and code-point-level numbers side by side, which is the clearest way to *show* the divergence this whole library is about.

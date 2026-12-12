@@ -1,10 +1,10 @@
 site_name: grapheme-kit - Documentation
-site_description: A grapheme-aware toolkit for linguistically fair NLP evaluation, with deep Tamil and Sinhala script support
+site_description: A grapheme-aware toolkit for Unicode text segmentation, comparison, evaluation, and script-aware processing
 site_author: vmenan
 site_url: https://vmenan.github.io/grapheme-kit/
 
-repo_name: vmenan/grapheme-kit
-repo_url: https://github.com/vmenan/grapheme-kit
+repo_name: ERL-Labs/grapheme-kit
+repo_url: https://github.com/ERL-Labs/grapheme-kit
 
 theme:
   name: material
@@ -54,7 +54,7 @@ theme:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/vmenan/grapheme-kit
+      link: https://github.com/ERL-Labs/grapheme-kit
 
 markdown_extensions:
   - admonition
@@ -113,6 +113,8 @@ nav:
     - Grapheme Segmentation: how-to/grapheme-segmentation.md
     - Phonetic Decomposition: how-to/decompose-phonetics.md
     - Command Line Usage: how-to/cli-usage.md
+    - Add a Language or Script: how-to/add-language.md
+    - Add a Metric: how-to/add-metric.md
   - API Reference:
     - Metrics: reference/metrics.md
     - Distance: reference/distance.md

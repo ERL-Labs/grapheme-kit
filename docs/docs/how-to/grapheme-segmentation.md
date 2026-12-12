@@ -9,9 +9,9 @@ The most basic use case is passing a string to `Graphemizer` and accessing the `
 ```python
 from grapheme_kit import Graphemizer
 
-g = Graphemizer("வணக்கம்")
+g = Graphemizer("নমস্কার")
 print(g.graphemes)
-# Output: ['வ', 'ண', 'க்', 'க', 'ம்']
+# Output: ['ন', 'ম', 'স্', 'কা', 'র']
 ```
 
 ## Count Graphemes Accurately
@@ -21,14 +21,14 @@ When checking the length of an Indic text string, the built-in `len()` function 
 ```python
 from grapheme_kit import Graphemizer
 
-text = "ஸ்ரீ"
+text = "नमस्ते"
 
 print(len(text))
-# Output: 4 (Inaccurate visual count)
+# Output: 6 (Inaccurate visual count)
 
 g = Graphemizer(text)
 print(len(g))
-# Output: 1 (Accurate visual count)
+# Output: 4 (Accurate visual count)
 ```
 
 ## Iterate Over Graphemes
@@ -44,8 +44,7 @@ for char in g:
     print(char)
 
 # Output:
-# සි
-# ං
+# සිං
 # හ
 # ල
 ```
@@ -57,11 +56,11 @@ for char in g:
 ```python
 from grapheme_kit import Graphemizer
 
-text = "Hello வணக்கம், world!"
+text = "Hello നമസ്കാരം, world!"
 g = Graphemizer(text)
 
 print(g.graphemes)
-# Output: ['H', 'e', 'l', 'l', 'o', ' ', 'வ', 'ண', 'க்', 'க', 'ம்', ',', ' ', 'w', 'o', 'r', 'l', 'd', '!']
+# Output: ['H', 'e', 'l', 'l', 'o', ' ', 'ന', 'മ', 'സ്', 'കാ', 'രം', ',', ' ', 'w', 'o', 'r', 'l', 'd', '!']
 ```
 
 ## Batch Process Multiple Strings
@@ -73,14 +72,14 @@ from grapheme_kit import Graphemizer
 
 corpus = [
     "வணக்கம்",
-    "සිංහල",
-    "ஸ்ரீ"
+    "नमस्ते",
+    "مَرْحَبًا"
 ]
 
 segmented_corpus = [Graphemizer(sentence).graphemes for sentence in corpus]
 
 print(segmented_corpus)
-# Output: [['வ', 'ண', 'க்', 'க', 'ம்'], ['සි', 'ං', 'හ', 'ල'], ['ஸ்ரீ']]
+# Output: [['வ', 'ண', 'க்', 'க', 'ம்'], ['न', 'म', 'स्', 'ते'], ['مَ', 'رْ', 'حَ', 'بً', 'ا']]
 ```
 
 !!! tip "Performance Tip"

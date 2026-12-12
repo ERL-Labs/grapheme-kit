@@ -9,8 +9,8 @@ Calculate NLP evaluation metrics scaled to grapheme boundaries. This ensures tha
 ```python
 from grapheme_kit.metric import GraphemeCHRF, CER, charbleu
 
-hypothesis = "සිංහල"
-reference = "සිංහල"
+hypothesis = "नमस्ते दुनिया"
+reference = "नमस्ते दुनिया"
 
 # GraphemeCHRF Corpus Score (chrF)
 metric = GraphemeCHRF()
@@ -19,14 +19,14 @@ print(score.score)
 # Output: 100.0
 
 # Character Error Rate (CER)
-error_rate = CER("කනවා", "කනව")
+error_rate = CER("كِتَابٌ", "كِتَابَ")
 print(error_rate)
-# Output: 0.3333333333333333 (1 error / 3 total graphemes)
+# Output: 0.25 (1 error / 4 total graphemes)
 
 # CharBLEU
 cb_score = charbleu("Xin chào các bạn", "Xin chào bạn")
 print(cb_score)
-# Output: 0.9146912192286945
+# Output: 0.6554048980842736
 ```
 
 ## 2. Compute Distance
@@ -62,11 +62,11 @@ Use `Graphemizer` to split text into visual grapheme clusters correctly.
 ```python
 from grapheme_kit import Graphemizer
 
-text = "ஸ்ரீ மதி"
+text = "สวัสดี"
 g = Graphemizer(text)
 
 print(g.graphemes)
-# Output: ['ஸ்ரீ', ' ', 'ம', 'தி']
+# Output: ['ส', 'วั', 'ส', 'ดี']
 
 print(len(g))
 # Output: 4
@@ -74,10 +74,10 @@ print(len(g))
 for grapheme in g:
     print(grapheme)
 # Output:
-# ஸ்ரீ
-#  
-# ம
-# தி
+# ส
+# วั
+# ส
+# ดี
 ```
 
 ## 4. Decompose & Compose Phonetics
@@ -87,15 +87,15 @@ Break down complex clusters into their phonetic base consonants and vowels, and 
 ```python
 from grapheme_kit import decompose, compose
 
-# Decomposing a complex Tamil cluster
-decomposed = decompose("ஸ்ரீ")
+# Decomposing a Kannada word with a conjunct
+decomposed = decompose("ನಮಸ್ಕಾರ")
 print(decomposed)
-# Output: ஸ்ர்ஈ
+# Output: ನ್ಅಮ್ಅಸ್ಕ್ಆರ್ಅ
 
 # Composing it back to the original form
 composed = compose(decomposed)
 print(composed)
-# Output: ஸ்ரீ
+# Output: ನಮಸ್ಕಾರ
 ```
 
 ## Next Steps

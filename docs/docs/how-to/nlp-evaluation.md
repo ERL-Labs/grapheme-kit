@@ -64,13 +64,13 @@ print(CER("කනවා", "කනව"))
 
 ## Compute CharBLEU
 
-`charbleu(reference: str, hypothesis: str, max_n: int = 4, weights=None) -> float` computes a BLEU-style n-gram precision score at the grapheme level. Note the argument order is *(reference, hypothesis)*.
+`charbleu(reference: str, hypothesis: str, max_n: int = 4, weights=None, level="grapheme") -> float` computes a BLEU-style n-gram precision score at the grapheme level. Note the argument order is *(reference, hypothesis)*. Pass `level="codepoint"` for the same score over Unicode code points.
 
 ```python
 from grapheme_kit.metric import charbleu
 
 print(charbleu("Xin chào các bạn", "Xin chào bạn"))
-# Output: 0.9146912192286945
+# Output: 0.6554048980842736
 ```
 
 ## End-to-End Metric Comparison
@@ -92,5 +92,5 @@ print("GraphemeCHRF:", chrf)
 print("CER:         ", cer)
 # Output: CER:          0.058823529411764705
 print("CharBLEU:    ", cb)
-# Output: CharBLEU:     1.0
+# Output: CharBLEU:     0.9394130628134758
 ```

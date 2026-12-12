@@ -1,6 +1,6 @@
 # Decomposer
 
-> Handles the decomposition of Sinhala and Tamil strings into fundamental phonetic sequences.
+> Handles the decomposition of Indic text (Hindi, Marathi, Nepali, Sanskrit, Kannada, Malayalam, Tamil, Sinhala) into fundamental phonetic sequences.
 
 ## Import
 
@@ -37,6 +37,12 @@ print(decompose("கொண்டு"))
 
 print(decompose("සිංහල"))
 # Output: ස්ඉංහ්අල්අ
+
+print(decompose("किताब"))
+# Output: क्इत्आब्अ
+
+print(decompose("ನಮಸ್ಕಾರ"))
+# Output: ನ್ಅಮ್ಅಸ್ಕ್ಆರ್ಅ
 
 print(decompose("Hello! வணக்கம்"))
 # Output: Hello! வ்அண்அக்க்அம்
