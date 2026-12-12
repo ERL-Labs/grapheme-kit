@@ -13,7 +13,7 @@ class SinhalaDecomposer(IndicDecomposer):
 
     SINHALA_VOWELS = [
         'අ', 'ආ', 'ඇ', 'ඈ', 'ඉ', 'ඊ', 'උ', 'ඌ',
-        'ඍ', 'ඎ', 'එ', 'ඒ ', 'ඓ', 'ඔ', 'ඕ', 'ඖ',
+        'ඍ', 'ඎ', 'එ', 'ඒ', 'ඓ', 'ඔ', 'ඕ', 'ඖ',
         'අං', 'අඃ',
     ]
     SINHALA_ACCENT_SYMBOLS = [
@@ -30,6 +30,12 @@ class SinhalaDecomposer(IndicDecomposer):
 
         if char in self.SINHALA_VOWELS:
             return [char, ""]
+
+        # Anusvara / visarga stay on the vowel: සිං -> ස් + ඉං
+        body, mods = self._split_modifiers(char)
+        if mods:
+            units = [u for u in self._decompose_character(body) if u]
+            return units[:-1] + [units[-1] + mods]
 
         if len(char) == 1:
             return [char + base_char, self.SINHALA_VOWELS[0]]

@@ -42,18 +42,20 @@ class SinhalaComposer(IndicComposer):
         gr = UnicodeSegmenter().segment(text)
         new_string=''
         i = 0
-        if gr[0] in self.SINHALA_VOWELS:
-            new_string += gr[0]
-            i+=1
         while i<len(gr):
-            while gr[i]+'\u200d'+gr[i+1] in self.ZWJ_CHARS or gr[i+1] in self.ZWJ_CHARS:
+            nxt = gr[i+1] if i+1 < len(gr) else ''
+            # Hal letter before ර් / ය් or inside a ZWJ_CHARS pair: put the ZWJ back
+            nxt_hal = nxt[:1] + '්'   # next letter in hal form, so rare signs (ෟ, ෳ) on it don't hide the pair
+            if gr[i].endswith('්') and nxt and (nxt_hal in self.ZWJ_CHARS or gr[i]+nxt_hal in self.ZWJ_CHARS):
                 new_string+=gr[i]+'\u200d'
                 i+=1
-            if gr[i+1] in self.SINHALA_VOWELS:
-                if gr[i+1]=='අ':
-                    new_string+=gr[i][:-1]
-                else:
-                    new_string += gr[i][:-1]+self.SINHALA_ACCENT_SYMBOLS[self.SINHALA_VOWELS.index(gr[i+1])]
+                continue
+            # Anusvara / visarga ride on the vowel: ඉං -> ඉ + ං
+            vowel, mods = nxt, ''
+            if nxt[-1:] in ('ං', 'ඃ') and nxt not in self.SINHALA_VOWELS:
+                vowel, mods = nxt[:-1], nxt[-1]
+            if gr[i].endswith('්') and vowel in self.SINHALA_VOWELS:
+                new_string += gr[i][:-1]+self.SINHALA_ACCENT_SYMBOLS[self.SINHALA_VOWELS.index(vowel)]+mods
                 i+=2
             else:
                 new_string+=gr[i]

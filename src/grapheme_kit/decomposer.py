@@ -20,7 +20,6 @@ class Decomposer:
 
     SINHALA_VOWELS = SinhalaDecomposer.SINHALA_VOWELS
     SINHALA_ACCENT_SYMBOLS = SinhalaDecomposer.SINHALA_ACCENT_SYMBOLS
-    ZWJ_CHARS = SinhalaDecomposer.ZWJ_CHARS
 
     TAMIL_VOWELS = ["அ", "ஆ", "இ", "ஈ", "உ", "ஊ", "எ", "ஏ", "ஐ", "ஒ", "ஓ", "ஔ"]
     TAMIL_ACCENT_SYMBOLS = ["", "ா", "ி", "ீ", "ு", "ூ", "ெ", "ே", "ை", "ொ", "ோ", "ௌ"]

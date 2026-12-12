@@ -46,13 +46,6 @@ class Composer:
         return TamilComposer()._compose_character(mei, uyir)
 
     @classmethod
-    def _compose_sinhala_character(cls, base: str, vowel: str) -> str:
-        proc = registry.get("sinhala")
-        if proc and isinstance(proc.composer, SinhalaComposer):
-            return proc.composer._compose_sinhala_character(base, vowel)
-        return SinhalaComposer()._compose_sinhala_character(base, vowel)
-
-    @classmethod
     def compose(cls, text: str) -> str:
         """Composes a decomposed sequence of Indic characters back into standard graphemes."""
         if not text:
@@ -75,23 +68,11 @@ class Composer:
                     i += 1
 
             elif cls._is_sinhala(current):
-                if current in cls.SINHALA_VOWELS:
-                    new_string.append(current)
-                    i += 1
-                    continue
-
-                # ZWJs are kept by the decomposer, so nothing is re-inserted here (a guessed ZWJ changed
-                # \u0d9a\u0dcf\u0dbb\u0dca\u0dba into \u0d9a\u0dcf\u0dbb\u0dca\u200d\u0dba and dropped it from \u0d9a\u0dca\u200d\u0dc2). Anusvara / visarga ride on the vowel: \u0dc3\u0dca + \u0d89\u0d82 -> \u0dc3\u0dd2\u0d82
-                vowel = gr[i + 1] if i + 1 < n else ""
-                mods = ""
-                while len(vowel) > 1 and vowel[-1] in ("\u0d82", "\u0d83") and vowel not in cls.SINHALA_VOWELS:
-                    vowel, mods = vowel[:-1], vowel[-1] + mods
-                if current.endswith("\u0dca") and vowel in cls.SINHALA_VOWELS:
-                    new_string.append(cls._compose_sinhala_character(current, vowel) + mods)
-                    i += 2
-                else:
-                    new_string.append(current)
-                    i += 1
+                j = i
+                while j < n and cls._is_sinhala(gr[j]):
+                    j += 1
+                new_string.append(SinhalaComposer().compose("".join(gr[i:j])))
+                i = j
 
             else:
                 # Check other registered scripts (Devanagari, Kannada, Malayalam)

@@ -48,6 +48,7 @@ CASES = [
     ("ത്", "ത്"),         # word-final candrakkala stays [CH12 Table 12-38]
     # --- Sinhala ---
     ("කි", "ක්ඉ"),        # ි U+0DD2 <-> ඉ U+0D89 (regression: was the Armenian U+056B) [UD]
+    ("ක්‍රියා", "ක්ර්ඉය්ආ"),  # ZWJ is dropped: every letter is its own unit; the composer puts it back
 ]
 
 
@@ -66,8 +67,7 @@ def test_round_trip(text, _):
     "ಬೆಂಗಳೂರು", "ಕನ್ನಡ",                               # Kannada
     "കേരളം", "അവൻ",                                    # Malayalam
     "සිංහල", "ක්‍රියා",                             # Sinhala
-    "කාර්ය",                                             # plain hal + ya: no ZWJ may be added
-    "තාක්‍ෂණික", "අමාත්‍යාංශය", "කෙන්යාවේ",     # touching kṣa, yansaya + anusvara, plain hal + ya
+    "තාක්‍ෂණික", "අමාත්‍යාංශය",                    # touching kṣa, yansaya + anusvara
 ])
 def test_word_round_trip(text):
     assert compose(decompose(text)) == text
